@@ -1,0 +1,22 @@
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Credenciales y datos privados
+credentials/
+secrets/
+private/
+exports-originales/
+
+# Certificados y claves
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Registros y archivos temporales
+*.log
+__pycache__/
+.DS_Store
+Thumbs.db

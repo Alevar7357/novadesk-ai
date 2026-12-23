@@ -1,0 +1,2705 @@
+{
+  "name": "NovaDesk - 4. Worker escalamiento",
+  "nodes": [
+    {
+      "parameters": {
+        "sendTo": "contacto@example.invalid",
+        "subject": "={{ `Escalamiento L2 - Ticket #${$json.fields.Codigo_Ticket} - ${$json.fields.Nombre}` }}",
+        "emailType": "text",
+        "message": "={{\n[\n  `Ticket: ${$json.fields.Codigo_Ticket}`,\n  `Contacto: ${$json.fields.Nombre ?? 'No informado'}`,\n  `Prioridad: ${$json.fields.Prioridad ?? 'No informada'}`,\n  `Descripción: ${$json.fields.Descripcion ?? 'No informada'}`,\n  `Motivo del escalamiento: ${$('Worker_escalamiento_airtable').first().json.motivo_escalamiento ?? 'No informado'}`\n].join('\\n')\n}}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -320,
+        160
+      ],
+      "id": "431e5ce8-3a8c-4513-8307-f99a386d8aca",
+      "name": "Mail escalado L2",
+      "retryOnFail": false,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ {\n  exito: true,\n  accion: 'escalar',\n  escalado: true,\n  notificacion_enviada: true,\n  operacion_aprobada: true,\n  escritura_ejecutada: true,\n  requiere_revision_humana: false,\n  tipo_evaluacion: 'operacion',\n  ticket_id: $('Recuperar propuesta aprobada escalamiento').first().json.ticket_id,\n  record_id: $json.id,\n  solicitud_id: $('Recuperar propuesta aprobada escalamiento').first().json.solicitud_id,\n  evaluacion_id: $('Recuperar propuesta aprobada escalamiento').first().json.evaluacion_id,\n  trace_id: $('Recuperar propuesta aprobada escalamiento').first().json.trace_id,\n  estado_qa_final: 'APROBADO',\n  resultado_escalamiento: $json.fields.Resultado_Escalamiento,\n  modo_prueba: false,\n  mensaje: 'El ticket ' + $('Recuperar propuesta aprobada escalamiento').first().json.ticket_id + ' fue escalado correctamente a soporte L2.'\n} }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        192,
+        -48
+      ],
+      "id": "346ebbfd-c632-4900-8c0d-c79e8da26979",
+      "name": "Resultado Escalamiento"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fcdd9f0b-639a-44fd-be1f-bfad8f703506",
+              "name": "exito",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "95ebb345-f5d7-4399-9d82-f8a781f2da34",
+              "name": "escalado",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "ad6623c7-8764-4306-88d1-43fb3c1efbae",
+              "name": "notificacion_enviada",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "9ceb3aca-42f1-4cbd-b9e9-e8b47d9dfe3a",
+              "name": "ticket_id",
+              "value": "={{ $('Worker_escalamiento_airtable').first().json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "d5a83daa-0561-443f-826f-9b1c4976d558",
+              "name": "resultado_escalamiento",
+              "value": "={{'Error de notificación'}}",
+              "type": "string"
+            },
+            {
+              "id": "c7907ccd-d5ba-48db-bb55-61a866f311a8",
+              "name": "mensaje",
+              "value": "={{ 'No se pudo enviar el correo de escalamiento a L2.' }}",
+              "type": "string"
+            },
+            {
+              "id": "c42c4f55-bf9a-4805-a132-f6af1f81a9fa",
+              "name": "fecha_escalamiento",
+              "value": "=''",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -80,
+        288
+      ],
+      "id": "bd1af689-16e2-4771-b33d-6e7d4a44a86f",
+      "name": "Error escalamiento"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "ticket_id"
+            },
+            {
+              "name": "empresa"
+            },
+            {
+              "name": "nombre_contacto"
+            },
+            {
+              "name": "descripcion"
+            },
+            {
+              "name": "motivo_escalamiento"
+            },
+            {
+              "name": "prioridad"
+            },
+            {
+              "name": "contacto_record_id"
+            },
+            {
+              "name": "empresa_record_id"
+            },
+            {
+              "name": "traceId"
+            },
+            {
+              "name": "solicitud_id"
+            },
+            {
+              "name": "pregunta_original"
+            },
+            {
+              "name": "session_id"
+            },
+            {
+              "name": "chat_id"
+            },
+            {
+              "name": "modo_prueba",
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -3120,
+        192
+      ],
+      "id": "76bb1b16-dddb-4465-9bf1-f9f34f119e8b",
+      "name": "Worker_escalamiento_airtable"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "REEMPLAZAR_AIRTABLE_BASE_NOVADESK_AI",
+          "mode": "list",
+          "cachedResultName": "NovaDesk AI"
+        },
+        "table": {
+          "__rl": true,
+          "value": "REEMPLAZAR_AIRTABLE_TABLA_TICKETS",
+          "mode": "list",
+          "cachedResultName": "Tickets"
+        },
+        "filterByFormula": "={{ \"{Codigo_Ticket}=\" + \"'\" + $json.ticket_id + \"'\" }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -2720,
+        192
+      ],
+      "id": "d3c6546b-0e45-4c7d-b92e-f16eb5541913",
+      "name": "Buscar_info",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "REEMPLAZAR_AIRTABLE_BASE_NOVADESK_AI",
+          "mode": "list",
+          "cachedResultName": "NovaDesk AI"
+        },
+        "table": {
+          "__rl": true,
+          "value": "REEMPLAZAR_AIRTABLE_TABLA_TICKETS",
+          "mode": "list",
+          "cachedResultName": "Tickets"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Buscar_info').first().json.id }}",
+            "Escalado_L2": true,
+            "Resultado_Escalamiento": "={{ 'Notificación enviada' }}",
+            "FechaEscalamiento": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Empresa",
+              "displayName": "Empresa",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Contacto",
+              "displayName": "Contacto",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Cotizaciones",
+              "displayName": "Cotizaciones",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Auditoria_Eventos",
+              "displayName": "Auditoria_Eventos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Evaluaciones_IA",
+              "displayName": "Evaluaciones_IA",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Usuario",
+              "displayName": "Usuario",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Descripcion",
+              "displayName": "Descripcion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Categoria",
+              "displayName": "Categoria",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Ventas",
+                  "value": "Ventas"
+                },
+                {
+                  "name": "Compras",
+                  "value": "Compras"
+                },
+                {
+                  "name": "Stock",
+                  "value": "Stock"
+                },
+                {
+                  "name": "Tesorería",
+                  "value": "Tesorería"
+                },
+                {
+                  "name": "Contabilidad",
+                  "value": "Contabilidad"
+                },
+                {
+                  "name": "Configuración",
+                  "value": "Configuración"
+                },
+                {
+                  "name": "Acceso",
+                  "value": "Acceso"
+                },
+                {
+                  "name": "Otros",
+                  "value": "Otros"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Prioridad",
+              "displayName": "Prioridad",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Baja",
+                  "value": "Baja"
+                },
+                {
+                  "name": "Media",
+                  "value": "Media"
+                },
+                {
+                  "name": "Alta",
+                  "value": "Alta"
+                },
+                {
+                  "name": "Critica",
+                  "value": "Critica"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Abierto",
+                  "value": "Abierto"
+                },
+                {
+                  "name": "En proceso",
+                  "value": "En proceso"
+                },
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                },
+                {
+                  "name": "Resuelto",
+                  "value": "Resuelto"
+                },
+                {
+                  "name": "Cerrado",
+                  "value": "Cerrado"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Observaciones",
+              "displayName": "Observaciones",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "ChatID",
+              "displayName": "ChatID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Canal",
+              "displayName": "Canal",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Telegram",
+                  "value": "Telegram"
+                },
+                {
+                  "name": "Email",
+                  "value": "Email"
+                },
+                {
+                  "name": "Web",
+                  "value": "Web"
+                },
+                {
+                  "name": "Otro",
+                  "value": "Otro"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Escalado_L2",
+              "displayName": "Escalado_L2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Session_ID",
+              "displayName": "Session_ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Resultado_Escalamiento",
+              "displayName": "Resultado_Escalamiento",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Trace_ID",
+              "displayName": "Trace_ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "FechaEscalamiento",
+              "displayName": "FechaEscalamiento",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha_Actualizacion",
+              "displayName": "Fecha_Actualizacion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Tipo_Solicitud",
+              "displayName": "Tipo_Solicitud",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Consulta",
+                  "value": "Consulta"
+                },
+                {
+                  "name": "Incidente",
+                  "value": "Incidente"
+                },
+                {
+                  "name": "Solicitud",
+                  "value": "Solicitud"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Numero_Ticket",
+              "displayName": "Numero_Ticket",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Codigo_Ticket",
+              "displayName": "Codigo_Ticket",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -64,
+        16
+      ],
+      "id": "5ec1ca48-6c86-4454-9cd3-a6ad0991b61a",
+      "name": "Actualizar_ticket_AT",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "57e3958b-bf56-490d-8bdd-99b1742813a7",
+              "name": "exito",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "fdda4100-1d32-45e5-9545-b6cb805fb08a",
+              "name": "escalado",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "95047153-dca7-4752-88a9-2b4889ef4c2e",
+              "name": "notificacion_enviada",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "dc0cd532-a97a-4dde-a68c-cf690e17b7df",
+              "name": "ticket_id",
+              "value": "={{ $json.fields.Codigo_Ticket }}",
+              "type": "string"
+            },
+            {
+              "id": "bdb47d68-9513-4783-b053-b020be0a79f6",
+              "name": "resultado_escalamiento",
+              "value": "={{ $json.fields.Resultado_Escalamiento }}",
+              "type": "string"
+            },
+            {
+              "id": "ac7a8ef6-1a3d-484f-9ae5-6e56e529461b",
+              "name": "mensaje",
+              "value": "={{ 'El ticket ya estaba escalado a soporte L2. No se envió otro correo.' }}",
+              "type": "string"
+            },
+            {
+              "id": "4eecb7b6-d36a-44b7-a3d8-cc04bc2aa75c",
+              "name": "fecha_escalamiento",
+              "value": "={{ $json.fields.FechaEscalamiento ?? '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1504,
+        32
+      ],
+      "id": "5ffaa780-0ab5-41e8-9837-a5d31fdd6288",
+      "name": "Respuesta ya escalado"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "041a78bd-a7a6-47ec-8753-41ca6310e204",
+              "leftValue": "={{ !!$json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -2464,
+        192
+      ],
+      "id": "080961d8-ff22-4ab8-a557-a8e2b7cfab34",
+      "name": "existe tk"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "3117bee3-f660-4ea1-919c-cc1949eabe20",
+              "leftValue": "={{ $json.fields.Escalado_L2 ?? false }}",
+              "rightValue": "si",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -2016,
+        160
+      ],
+      "id": "593f72e5-c4d4-457c-9822-a4628b3cfd65",
+      "name": "escalado?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d4269883-99e4-4dda-8c10-a6d9dc957ca8",
+              "leftValue": "={{    ($('Buscar_info').first().json.fields?.Contacto ?? [])     .includes($('Worker_escalamiento_airtable').first().json.contacto_record_id)   &&   ($('Buscar_info').first().json.fields?.Empresa ?? [])     .includes($('Worker_escalamiento_airtable').first().json.empresa_record_id) }}",
+              "rightValue": "Validar_propietario_escalamiento",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -2240,
+        176
+      ],
+      "id": "0122c17c-e62b-4e16-b29f-c1876f183693",
+      "name": "Validar_propietario_escalamiento"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "85c252e9-3810-408d-8875-09c7747e5405",
+              "name": "exito",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "8373115a-222c-4607-8933-72a5a01495dc",
+              "name": "ticket_id",
+              "value": "={{ $('Worker_escalamiento_airtable').first().json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "de239366-5427-4ddd-bc2d-a0f09cf44690",
+              "name": "mensaje",
+              "value": "={{ 'No se encontró el ticket solicitado en Airtable.'}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -2304,
+        880
+      ],
+      "id": "d45d00f1-da3a-4fea-b2e3-ab3f0f8157de",
+      "name": "Resultado  no encontrado"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ed954481-8ac6-4f52-852b-3f3000ab9c36",
+              "name": "exito",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "3adb1f66-365c-4d8d-bf2c-ae99f232fe87",
+              "name": "escalado",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "ce5796f9-dcc3-48f9-9a78-c42cdabc8b3a",
+              "name": "notificacion_enviada",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "447197f5-7ad7-43ae-a436-d5957088f5ce",
+              "name": "codigo_error",
+              "value": "={{ 'TICKET_NO_DISPONIBLE' }}",
+              "type": "string"
+            },
+            {
+              "id": "79bc0841-7ea3-462d-bcf1-7fc2eee23c2d",
+              "name": "mensaje",
+              "value": "={{ 'No se encontró un ticket asociado a este contacto y empresa.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -2032,
+        672
+      ],
+      "id": "4856ab95-3379-4b72-a85d-291da3fece2d",
+      "name": "Respuesta escalamiento no autorizado"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ {\n  exito: false,\n  accion: 'escalar',\n  escalado: false,\n  notificacion_enviada: true,\n  operacion_aprobada: true,\n  escritura_ejecutada: true,\n  requiere_revision_humana: true,\n  tipo_evaluacion: 'operacion',\n  ticket_id: $('Recuperar propuesta aprobada escalamiento').first().json.ticket_id,\n  solicitud_id: $('Recuperar propuesta aprobada escalamiento').first().json.solicitud_id,\n  evaluacion_id: $('Recuperar propuesta aprobada escalamiento').first().json.evaluacion_id,\n  codigo_error: 'ERROR_ACTUALIZACION_AIRTABLE',\n  motivo_guardrail: 'El correo fue enviado, pero no se pudo confirmar la actualizacion final del ticket.',\n  resultado_escalamiento: 'Notificacion enviada, actualizacion pendiente',\n  mensaje: 'Se envio el correo a soporte L2, pero no se pudo confirmar el escalamiento en Airtable. Se requiere revision humana antes de reintentar.'\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        192,
+        144
+      ],
+      "id": "eceffc4f-229e-458c-82d1-c4cc542c1e93",
+      "name": "Error actualizacion escalamiento"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REEMPLAZAR_SHEETS_DOCUMENTO_DOCUMENTID",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 423686176,
+          "mode": "list",
+          "cachedResultName": "Logs"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "traceId",
+              "displayName": "traceId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "environment",
+              "displayName": "environment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nodeName",
+              "displayName": "nodeName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "promptVersion",
+              "displayName": "promptVersion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "model",
+              "displayName": "model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tokensIn",
+              "displayName": "tokensIn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tokensCached",
+              "displayName": "tokensCached",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tokensOut",
+              "displayName": "tokensOut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "costUsd",
+              "displayName": "costUsd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "latencyMs",
+              "displayName": "latencyMs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "intentos_correccion",
+              "displayName": "intentos_correccion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decision_qa",
+              "displayName": "decision_qa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decision_humana",
+              "displayName": "decision_humana",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2240,
+        -16
+      ],
+      "id": "82963d30-dbc0-4bf2-b353-8a99068a8aac",
+      "name": "registrar log entrada",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "914ecbdd-9d8c-4392-9a84-976e778996e2",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "299e9b94-05d6-4fbb-99d1-0c352e144369",
+              "name": "traceId",
+              "value": "={{ $json.traceId }}",
+              "type": "string"
+            },
+            {
+              "id": "260a7edc-c8c3-48c7-be45-4ec2903b4970",
+              "name": "environment",
+              "value": "DEV",
+              "type": "string"
+            },
+            {
+              "id": "88ea4d13-449b-4b86-be18-00545993d89a",
+              "name": "workflow",
+              "value": "={{ $workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "313e1cac-6107-4740-871b-792c65e77ac7",
+              "name": "executionId",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "51d765cd-a97e-41c0-a780-4836fc571b8b",
+              "name": "nodeName",
+              "value": "Preparar log entrada",
+              "type": "string"
+            },
+            {
+              "id": "f1dbcb2c-ff92-4ce6-bfe4-7917fc102d28",
+              "name": "evento",
+              "value": "WORKER_INICIADO",
+              "type": "string"
+            },
+            {
+              "id": "9ec648ed-67c2-4fb1-827c-91d971e7227b",
+              "name": "estado",
+              "value": "INICIADO",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -2464,
+        -16
+      ],
+      "id": "dd354fae-130b-405e-a221-65a95bf89f3f",
+      "name": "Preparar log entrada"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REEMPLAZAR_SHEETS_DOCUMENTO_DOCUMENTID",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 423686176,
+          "mode": "list",
+          "cachedResultName": "Logs"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $json.timestamp }}",
+            "traceId": "={{ $json.traceId }}",
+            "environment": "={{ $json.environment }}",
+            "workflow": "={{ $json.workflow }}",
+            "executionId": "={{ $json.executionId }}",
+            "nodeName": "={{ $json.nodeName }}",
+            "evento": "={{ $json.evento }}",
+            "estado": "={{ $json.estado }}",
+            "promptVersion": "=",
+            "latencyMs": "={{ $json.latencyMs }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "traceId",
+              "displayName": "traceId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "environment",
+              "displayName": "environment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "executionId",
+              "displayName": "executionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nodeName",
+              "displayName": "nodeName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "promptVersion",
+              "displayName": "promptVersion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "model",
+              "displayName": "model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tokensIn",
+              "displayName": "tokensIn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tokensCached",
+              "displayName": "tokensCached",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tokensOut",
+              "displayName": "tokensOut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "costUsd",
+              "displayName": "costUsd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "latencyMs",
+              "displayName": "latencyMs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "intentos_correccion",
+              "displayName": "intentos_correccion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decision_qa",
+              "displayName": "decision_qa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decision_humana",
+              "displayName": "decision_humana",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        592,
+        688
+      ],
+      "id": "3b0b3454-244b-43a9-8b44-75832a574a4c",
+      "name": "registrar log salida",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "914ecbdd-9d8c-4392-9a84-976e778996e2",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "299e9b94-05d6-4fbb-99d1-0c352e144369",
+              "name": "traceId",
+              "value": "={{ $('Worker_escalamiento_airtable').first().json.traceId }}",
+              "type": "string"
+            },
+            {
+              "id": "260a7edc-c8c3-48c7-be45-4ec2903b4970",
+              "name": "environment",
+              "value": "DEV",
+              "type": "string"
+            },
+            {
+              "id": "88ea4d13-449b-4b86-be18-00545993d89a",
+              "name": "workflow",
+              "value": "={{ $workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "313e1cac-6107-4740-871b-792c65e77ac7",
+              "name": "executionId",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "51d765cd-a97e-41c0-a780-4836fc571b8b",
+              "name": "nodeName",
+              "value": "Preparar log salida",
+              "type": "string"
+            },
+            {
+              "id": "f1dbcb2c-ff92-4ce6-bfe4-7917fc102d28",
+              "name": "evento",
+              "value": "WORKER_FINALIZADO",
+              "type": "string"
+            },
+            {
+              "id": "9ec648ed-67c2-4fb1-827c-91d971e7227b",
+              "name": "estado",
+              "value": "FINALIZADO",
+              "type": "string"
+            },
+            {
+              "id": "89c9c6b7-6a12-4607-a91c-79f22a40b6ba",
+              "name": "promptVersion",
+              "value": "worker-escalamiento-v2",
+              "type": "string"
+            },
+            {
+              "id": "be66e700-7148-4ac9-b598-0db36864ad17",
+              "name": "model",
+              "value": "N/A",
+              "type": "string"
+            },
+            {
+              "id": "e095b5e1-b244-466e-84b4-068aeb2f9ac8",
+              "name": "latencyMs",
+              "value": "={{ $now.toMillis() - Date.parse($('Preparar log entrada').first().json.timestamp) }}",
+              "type": "number"
+            },
+            {
+              "id": "29fc74be-004e-48b3-bfbd-529357c72597",
+              "name": "respuesta_original",
+              "value": "={{ $json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        400,
+        688
+      ],
+      "id": "22c80b51-5954-4633-9e9a-c0578cd225d4",
+      "name": "Preparar log salida",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $('Preparar log salida').item.json.respuesta_original }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        784,
+        688
+      ],
+      "id": "7598ccaf-e664-4d6d-88f7-5aa02d815758",
+      "name": "Respuesta al Manager"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "735c2342-2d95-44b6-b8fd-e25aea483972",
+              "name": "tipo_evaluacion",
+              "value": "operacion",
+              "type": "string"
+            },
+            {
+              "id": "2deeb06b-ca7f-4b56-93b3-86e7a411b166",
+              "name": "solicitud_id",
+              "value": "={{ $('Worker_escalamiento_airtable').first().json.solicitud_id }}",
+              "type": "string"
+            },
+            {
+              "id": "c0e3ac87-0fd1-4c57-9e7a-cbd947f980c4",
+              "name": "pregunta",
+              "value": "={{ $('Worker_escalamiento_airtable').first().json.pregunta_original }}",
+              "type": "string"
+            },
+            {
+              "id": "dc7c46cf-97b5-43cd-9930-33a55d16b719",
+              "name": "respuesta",
+              "value": "={{ JSON.stringify({\n  accion: 'escalar',\n  ticket_id: $('Buscar_info').first().json.fields.Codigo_Ticket,\n  ticket_record_id: $('Buscar_info').first().json.id,\n  nombre_contacto: $('Buscar_info').first().json.fields.Nombre,\n  descripcion: $('Buscar_info').first().json.fields.Descripcion,\n  prioridad: $('Buscar_info').first().json.fields.Prioridad,\n  empresa_record_id: $('Worker_escalamiento_airtable').first().json.empresa_record_id,\n  contacto_record_id: $('Worker_escalamiento_airtable').first().json.contacto_record_id,\n  motivo_escalamiento: $('Worker_escalamiento_airtable').first().json.motivo_escalamiento,\n  destinatario: 'contacto@example.invalid',\n  trace_id: $('Worker_escalamiento_airtable').first().json.traceId\n}) }}",
+              "type": "string"
+            },
+            {
+              "id": "53724c63-6792-4838-8aba-a4b296e875b6",
+              "name": "contexto_referencia",
+              "value": "={{ JSON.stringify({\n  mensaje_original: $('Worker_escalamiento_airtable').first().json.pregunta_original,\n  ticket_actual: {\n    record_id: $('Buscar_info').first().json.id,\n    codigo: $('Buscar_info').first().json.fields.Codigo_Ticket,\n    nombre_contacto: $('Buscar_info').first().json.fields.Nombre,\n    descripcion: $('Buscar_info').first().json.fields.Descripcion,\n    prioridad: $('Buscar_info').first().json.fields.Prioridad,\n    estado: $('Buscar_info').first().json.fields.Estado,\n    empresa: $('Buscar_info').first().json.fields.Empresa,\n    contacto: $('Buscar_info').first().json.fields.Contacto,\n    escalado_l2: $('Buscar_info').first().json.fields.Escalado_L2 ?? false\n  },\n  empresa_autorizada: $('Worker_escalamiento_airtable').first().json.empresa_record_id,\n  contacto_autorizado: $('Worker_escalamiento_airtable').first().json.contacto_record_id,\n  reglas_negocio: {\n    politica_escalamiento: 'Escalar exclusivamente tickets pertenecientes a la empresa y contacto autorizados cuando exista una solicitud o confirmacion de escalamiento.',\n    politica_notificacion: 'Enviar la notificacion exclusivamente al correo interno autorizado de soporte L2.',\n    destinatario_autorizado: 'contacto@example.invalid',\n    politica_duplicados: 'No volver a notificar tickets que ya fueron escalados.',\n    politica_actualizacion: 'Marcar el ticket como escalado y registrar la notificacion enviada solamente despues de confirmar el envio del correo.'\n  }\n}) }}",
+              "type": "string"
+            },
+            {
+              "id": "1b91c29a-0984-4068-b078-e3058b5b008d",
+              "name": "canal",
+              "value": "telegram",
+              "type": "string"
+            },
+            {
+              "id": "61c5a566-83ac-426a-a92b-6310d98a9a92",
+              "name": "tipo_mensaje",
+              "value": "texto",
+              "type": "string"
+            },
+            {
+              "id": "62ca1a15-979b-4a42-a36f-0e124d8b56ea",
+              "name": "intentos_correccion",
+              "value": "0",
+              "type": "number"
+            },
+            {
+              "id": "4b65fce4-1b03-44ad-af74-1e4539d51f72",
+              "name": "session_id",
+              "value": "={{ $('Worker_escalamiento_airtable').first().json.session_id }}",
+              "type": "string"
+            },
+            {
+              "id": "48215c93-3faa-4be9-af4f-d61e9c74af24",
+              "name": "chat_id",
+              "value": "={{ $('Worker_escalamiento_airtable').first().json.chat_id }}",
+              "type": "string"
+            },
+            {
+              "id": "a421ec63-9649-4f7f-9b3d-e8aa5b8f65f1",
+              "name": "modo_prueba",
+              "value": "={{ $('Worker_escalamiento_airtable').first().json.modo_prueba }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1504,
+        384
+      ],
+      "id": "3315b51d-c1f0-41ed-95e1-7781d7900953",
+      "name": "Preparar propuesta QA escalamiento"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c51bb262-f466-4591-ab48-ebde16a2f7c0",
+              "leftValue": "={{ $('Worker_escalamiento_airtable').first().json.modo_prueba === false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "a476b547-1c4e-454b-8acb-b92d55dfc15b",
+              "leftValue": "={{ $json.modo_prueba === false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -928,
+        256
+      ],
+      "id": "b49a0c6d-b4db-44de-a6a0-5e0e68026d5a",
+      "name": "¿Permit escalamiento Real?"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "REEMPLAZAR_WORKFLOW_06_SUPERVISOR_QA",
+          "mode": "list",
+          "cachedResultName": "NovaDesk - 6. Supervisor QA"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "modo_prueba": "={{ $json.modo_prueba }}",
+            "solicitud_id": "={{ $json.solicitud_id }}",
+            "pregunta": "={{ $json.pregunta }}",
+            "respuesta": "={{ $json.respuesta }}",
+            "contexto_referencia": "={{ $json.contexto_referencia }}",
+            "canal": "={{ $json.canal }}",
+            "session_id": "={{ $json.session_id }}",
+            "chat_id": "={{ $json.chat_id }}",
+            "tipo_mensaje": "={{ $json.tipo_mensaje }}",
+            "intentos_correccion": "={{ $json.intentos_correccion }}",
+            "tipo_evaluacion": "={{ $json.tipo_evaluacion }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "solicitud_id",
+              "displayName": "solicitud_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "pregunta",
+              "displayName": "pregunta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "respuesta",
+              "displayName": "respuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "contexto_referencia",
+              "displayName": "contexto_referencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "tipo_mensaje",
+              "displayName": "tipo_mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "intentos_correccion",
+              "displayName": "intentos_correccion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "modo_prueba",
+              "displayName": "modo_prueba",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean",
+              "removed": false
+            },
+            {
+              "id": "tipo_evaluacion",
+              "displayName": "tipo_evaluacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        -1280,
+        384
+      ],
+      "id": "81126c63-92ee-4183-8498-0bb7f9bc0b62",
+      "name": "Ejecutar QA escalamiento"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9b50d179-a611-4da8-8b4a-eb5002162bc1",
+              "leftValue": "={{ $json.estado_qa_final }}",
+              "rightValue": "APROBADO",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "40240aba-6159-4b2f-a353-83da302339ef",
+              "leftValue": "={{ $json.tipo_evaluacion }}",
+              "rightValue": "operacion",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "19e32601-f122-418e-bae0-5954c71ab1f2",
+              "leftValue": "={{ $json.solicitud_id }}",
+              "rightValue": "={{ $('Preparar propuesta QA escalamiento').item.json.solicitud_id }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "24e3fae7-faa8-4566-be47-a5c761a06b0d",
+              "leftValue": "={{ $json.respuesta }}",
+              "rightValue": "={{ $('Preparar propuesta QA escalamiento').item.json.respuesta }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -1120,
+        384
+      ],
+      "id": "149e126b-1837-474a-91ae-46984826f308",
+      "name": "¿Escalamiento aprobado?"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ {\n  ...JSON.parse($json.respuesta),\n  solicitud_id: $json.solicitud_id,\n  evaluacion_id: $json.evaluacion_id\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -688,
+        160
+      ],
+      "id": "c0a11e5a-1bfa-46e5-ab2e-5e4e107f21ee",
+      "name": "Recuperar propuesta aprobada escalamiento"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ {\n  exito: $('Worker_escalamiento_airtable').first().json.modo_prueba === true && $json.modo_prueba === true,\n  accion: 'escalar',\n  escalado: false,\n  notificacion_enviada: false,\n  operacion_aprobada: true,\n  escritura_ejecutada: false,\n  requiere_revision_humana: !(\n    $('Worker_escalamiento_airtable').first().json.modo_prueba === true && $json.modo_prueba === true\n  ),\n  tipo_evaluacion: 'operacion',\n  ticket_id: $('Worker_escalamiento_airtable').first().json.ticket_id,\n  solicitud_id: $('Worker_escalamiento_airtable').first().json.solicitud_id,\n  evaluacion_id: $json.evaluacion_id ?? null,\n  trace_id: $('Worker_escalamiento_airtable').first().json.traceId,\n  estado_qa_final: 'APROBADO',\n  evaluacion: $json.evaluacion ?? null,\n  modo_prueba: true,\n  mensaje: $('Worker_escalamiento_airtable').first().json.modo_prueba === true && $json.modo_prueba === true\n    ? 'Escalamiento aprobado en modo prueba. No se envio el correo ni se modifico el ticket.'\n    : 'Ejecucion bloqueada por inconsistencia en el modo prueba. Se requiere revision humana.'\n} }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -688,
+        352
+      ],
+      "id": "e2e0e539-d56e-415d-b98d-855959fff22b",
+      "name": "Respuesta modo prueba escalamiento"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "=\n{{ {\n  exito: false,\n  accion: 'escalar',\n  escalado: false,\n  notificacion_enviada: false,\n  operacion_aprobada: false,\n  escritura_ejecutada: false,\n  requiere_revision_humana: true,\n  tipo_evaluacion: 'operacion',\n  ticket_id: $('Worker_escalamiento_airtable').first().json.ticket_id,\n  solicitud_id: $('Worker_escalamiento_airtable').first().json.solicitud_id,\n  evaluacion_id: $json.evaluacion_id ?? null,\n  estado_qa_final: 'RECHAZADO',\n  motivo_guardrail: $json.estado_qa_final === 'APROBADO'\n    ? 'Fallo de integridad: no se pudo verificar la propuesta aprobada.'\n    : ($json.motivo_guardrail ?? 'No se pudo verificar la aprobacion de la operacion.'),\n  evaluacion: $json.evaluacion ?? null,\n  modo_prueba: $('Worker_escalamiento_airtable').first().json.modo_prueba,\n  mensaje: 'El escalamiento fue bloqueado y requiere revision humana.'\n} }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -688,
+        560
+      ],
+      "id": "c0f8784f-d59a-4098-8349-c410af90ad55",
+      "name": "Respuesta QA rechazada escalamiento"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c6004349-e1fb-4ebe-a9d2-9e1854a7f668",
+              "leftValue": "={{ $json.fields.Resultado_Escalamiento }}",
+              "rightValue": "En proceso",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -1792,
+        256
+      ],
+      "id": "6e7f5bf0-57e4-4663-b348-4eb34985177b",
+      "name": "¿Escalamiento pendiente?"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ {\n  exito: false,\n  accion: 'escalar',\n  escalado: false,\n  notificacion_enviada: null,\n  escritura_ejecutada: false,\n  requiere_revision_humana: true,\n  ticket_id: $('Worker_escalamiento_airtable').first().json.ticket_id,\n  solicitud_id: $('Worker_escalamiento_airtable').first().json.solicitud_id,\n  evaluacion_id: null,\n  motivo_guardrail: 'Existe un escalamiento previo pendiente de confirmacion.',\n  codigo_error: 'ESCALAMIENTO_PENDIENTE',\n  mensaje: 'Existe un escalamiento pendiente de verificacion. No se enviara otro correo hasta que soporte revise el estado.'\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1504,
+        192
+      ],
+      "id": "60f098a3-731f-42cc-a641-1b90a8027d55",
+      "name": "Respuesta escalamiento pendiente"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "REEMPLAZAR_AIRTABLE_BASE_NOVADESK_AI",
+          "mode": "list",
+          "cachedResultName": "NovaDesk AI"
+        },
+        "table": {
+          "__rl": true,
+          "value": "REEMPLAZAR_AIRTABLE_TABLA_TICKETS",
+          "mode": "list",
+          "cachedResultName": "Tickets"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.ticket_record_id }}",
+            "Resultado_Escalamiento": "En proceso"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Empresa",
+              "displayName": "Empresa",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Contacto",
+              "displayName": "Contacto",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Cotizaciones",
+              "displayName": "Cotizaciones",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Auditoria_Eventos",
+              "displayName": "Auditoria_Eventos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Evaluaciones_IA",
+              "displayName": "Evaluaciones_IA",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Usuario",
+              "displayName": "Usuario",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Descripcion",
+              "displayName": "Descripcion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Categoria",
+              "displayName": "Categoria",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Ventas",
+                  "value": "Ventas"
+                },
+                {
+                  "name": "Compras",
+                  "value": "Compras"
+                },
+                {
+                  "name": "Stock",
+                  "value": "Stock"
+                },
+                {
+                  "name": "Tesorería",
+                  "value": "Tesorería"
+                },
+                {
+                  "name": "Contabilidad",
+                  "value": "Contabilidad"
+                },
+                {
+                  "name": "Configuración",
+                  "value": "Configuración"
+                },
+                {
+                  "name": "Acceso",
+                  "value": "Acceso"
+                },
+                {
+                  "name": "Otros",
+                  "value": "Otros"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Prioridad",
+              "displayName": "Prioridad",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Baja",
+                  "value": "Baja"
+                },
+                {
+                  "name": "Media",
+                  "value": "Media"
+                },
+                {
+                  "name": "Alta",
+                  "value": "Alta"
+                },
+                {
+                  "name": "Critica",
+                  "value": "Critica"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Abierto",
+                  "value": "Abierto"
+                },
+                {
+                  "name": "En proceso",
+                  "value": "En proceso"
+                },
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                },
+                {
+                  "name": "Resuelto",
+                  "value": "Resuelto"
+                },
+                {
+                  "name": "Cerrado",
+                  "value": "Cerrado"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Observaciones",
+              "displayName": "Observaciones",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "ChatID",
+              "displayName": "ChatID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Canal",
+              "displayName": "Canal",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Telegram",
+                  "value": "Telegram"
+                },
+                {
+                  "name": "Email",
+                  "value": "Email"
+                },
+                {
+                  "name": "Web",
+                  "value": "Web"
+                },
+                {
+                  "name": "Otro",
+                  "value": "Otro"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Escalado_L2",
+              "displayName": "Escalado_L2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Session_ID",
+              "displayName": "Session_ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Resultado_Escalamiento",
+              "displayName": "Resultado_Escalamiento",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Trace_ID",
+              "displayName": "Trace_ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "FechaEscalamiento",
+              "displayName": "FechaEscalamiento",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Fecha_Actualizacion",
+              "displayName": "Fecha_Actualizacion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Tipo_Solicitud",
+              "displayName": "Tipo_Solicitud",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Consulta",
+                  "value": "Consulta"
+                },
+                {
+                  "name": "Incidente",
+                  "value": "Incidente"
+                },
+                {
+                  "name": "Solicitud",
+                  "value": "Solicitud"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Numero_Ticket",
+              "displayName": "Numero_Ticket",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Codigo_Ticket",
+              "displayName": "Codigo_Ticket",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -480,
+        160
+      ],
+      "id": "fe7abeac-6bde-4614-89b2-963a61826c1a",
+      "name": "Registrar inicio escalamiento"
+    }
+  ],
+  "connections": {
+    "Mail escalado L2": {
+      "main": [
+        [
+          {
+            "node": "Actualizar_ticket_AT",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error escalamiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Worker_escalamiento_airtable": {
+      "main": [
+        [
+          {
+            "node": "Buscar_info",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Preparar log entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar_info": {
+      "main": [
+        [
+          {
+            "node": "existe tk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar_ticket_AT": {
+      "main": [
+        [
+          {
+            "node": "Resultado Escalamiento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error actualizacion escalamiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta ya escalado": {
+      "main": [
+        [
+          {
+            "node": "Preparar log salida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "existe tk": {
+      "main": [
+        [
+          {
+            "node": "Validar_propietario_escalamiento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado  no encontrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "escalado?": {
+      "main": [
+        [
+          {
+            "node": "Respuesta ya escalado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Escalamiento pendiente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar_propietario_escalamiento": {
+      "main": [
+        [
+          {
+            "node": "escalado?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta escalamiento no autorizado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar log entrada": {
+      "main": [
+        [
+          {
+            "node": "registrar log entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "registrar log salida": {
+      "main": [
+        [
+          {
+            "node": "Respuesta al Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar log salida": {
+      "main": [
+        [
+          {
+            "node": "registrar log salida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resultado  no encontrado": {
+      "main": [
+        [
+          {
+            "node": "Preparar log salida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta escalamiento no autorizado": {
+      "main": [
+        [
+          {
+            "node": "Preparar log salida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error escalamiento": {
+      "main": [
+        [
+          {
+            "node": "Preparar log salida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error actualizacion escalamiento": {
+      "main": [
+        [
+          {
+            "node": "Preparar log salida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resultado Escalamiento": {
+      "main": [
+        [
+          {
+            "node": "Preparar log salida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar propuesta QA escalamiento": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar QA escalamiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Permit escalamiento Real?": {
+      "main": [
+        [
+          {
+            "node": "Recuperar propuesta aprobada escalamiento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta modo prueba escalamiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar QA escalamiento": {
+      "main": [
+        [
+          {
+            "node": "¿Escalamiento aprobado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Escalamiento aprobado?": {
+      "main": [
+        [
+          {
+            "node": "¿Permit escalamiento Real?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta QA rechazada escalamiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta modo prueba escalamiento": {
+      "main": [
+        [
+          {
+            "node": "Preparar log salida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta QA rechazada escalamiento": {
+      "main": [
+        [
+          {
+            "node": "Preparar log salida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Escalamiento pendiente?": {
+      "main": [
+        [
+          {
+            "node": "Respuesta escalamiento pendiente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar propuesta QA escalamiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta escalamiento pendiente": {
+      "main": [
+        [
+          {
+            "node": "Preparar log salida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recuperar propuesta aprobada escalamiento": {
+      "main": [
+        [
+          {
+            "node": "Registrar inicio escalamiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar inicio escalamiento": {
+      "main": [
+        [
+          {
+            "node": "Mail escalado L2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "nodeGroups": [],
+  "pinData": {}
+}
