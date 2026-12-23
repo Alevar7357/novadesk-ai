@@ -1,0 +1,440 @@
+{
+  "name": "NovaDesk - 5.2 RAG ingesta de documentos",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f83420fc-d3cc-4033-9571-ccfa5ffac363",
+      "name": "Esperar 5 segundos"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cloud.llamaindex.ai/api/v2/parse/upload",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "documento"
+            },
+            {
+              "name": "configuration",
+              "value": " {   \"tier\": \"cost_effective\",   \"version\": \"latest\",   \"output_options\": {     \"markdown\": {       \"tables\": {         \"output_tables_as_markdown\": true,         \"compact_markdown_tables\": true       }     }   } }"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "6060125d-f88b-4650-8200-724bdf012244",
+      "name": "Subir documento"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.cloud.llamaindex.ai/api/v2/parse/{{ $('Subir documento').first().json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "expand",
+              "value": "markdown"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "5e94a070-713b-4295-9a00-d2c95afbbed8",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "1f6d1a06-f104-48ab-b1cd-8b6d4f998210",
+              "leftValue": "={{ $json.job.status }}",
+              "rightValue": "COMPLETED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        0
+      ],
+      "id": "d387ea65-1fe1-4ebe-b03b-cef0aefde1c3",
+      "name": "Termino la subida"
+    },
+    {
+      "parameters": {
+        "formTitle": "Cargar el documento empresarioal",
+        "formDescription": "Manual de servicios y politicas comerciales NovaDesk v2.0",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Documento (PDF)",
+              "fieldType": "file",
+              "fieldName": "documento",
+              "multipleFiles": false,
+              "acceptFileTypes": ".pdf"
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "appendAttribution": false,
+          "path": "carga-documento"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "83af11e7-28be-460c-a98a-a76078a8fbfc",
+      "name": "Solicitar Documento Empresarial"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "markdown.pages",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        1104,
+        -16
+      ],
+      "id": "6887e8eb-129b-47f2-bedc-a2d8be21ca81",
+      "name": "Pagina x Pagina"
+    },
+    {
+      "parameters": {
+        "modelName": "embed-multilingual-v3.0"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsCohere",
+      "typeVersion": 1,
+      "position": [
+        1232,
+        176
+      ],
+      "id": "56128837-2891-4818-9f1d-d43d028c8370",
+      "name": "Embeddings Cohere"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "IA Automation Avanzado - novaerp-manual",
+          "mode": "list",
+          "cachedResultName": "IA Automation Avanzado - novaerp-manual"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        1328,
+        -16
+      ],
+      "id": "962afd3f-39a0-4e39-8180-95b3dec1c5c2",
+      "name": "Guardar documento en Qdrant"
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.markdown }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "fuente",
+                "value": "Manual de servicios y politicas comerciales NovaDesk v2.0"
+              },
+              {
+                "name": "pagina",
+                "value": "={{ $json.page_number }}"
+              },
+              {
+                "name": "carga_id",
+                "value": "={{ $execution.id }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        176
+      ],
+      "id": "2536a55a-42a5-429d-8bf0-189375d22c95",
+      "name": "Leer Markdown"
+    },
+    {
+      "parameters": {
+        "chunkSize": 600,
+        "chunkOverlap": 100,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1376,
+        368
+      ],
+      "id": "11b5d267-250b-4737-9bba-e3149214d808",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Formulario completado!",
+        "completionMessage": "La base de informacion fue actualizada! ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        2176,
+        -16
+      ],
+      "id": "d1a1e53d-cb5a-4e9c-862b-edf839c67906",
+      "name": "Form"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://qdrant.example.invalid/collections/IA%20Automation%20Avanzado%20-%20novaerp-manual/points/delete?wait=true",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "qdrantApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=\n{{ JSON.stringify({\n  filter: {\n    must_not: [\n      {\n        key: \"metadata.carga_id\",\n        match: {\n          value: String($execution.id)\n        }\n      }\n    ]\n  }\n}) }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1952,
+        -16
+      ],
+      "id": "76648b0c-01a8-4bc8-a515-25a84c33d5f0",
+      "name": "Eliminar informacion irrelevante",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "https://qdrant.example.invalid/collections/IA%20Automation%20Avanzado%20-%20novaerp-manual/index?wait=true",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "qdrantApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"field_name\": \"metadata.carga_id\",\n  \"field_schema\": \"keyword\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1696,
+        -16
+      ],
+      "id": "c7589cc3-b8c4-44ef-ac05-7e553d8fca9c",
+      "name": "indexar carga_id",
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "Subir documento": {
+      "main": [
+        [
+          {
+            "node": "Esperar 5 segundos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar 5 segundos": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Termino la subida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Termino la subida": {
+      "main": [
+        [
+          {
+            "node": "Pagina x Pagina",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Esperar 5 segundos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solicitar Documento Empresarial": {
+      "main": [
+        [
+          {
+            "node": "Subir documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pagina x Pagina": {
+      "main": [
+        [
+          {
+            "node": "Guardar documento en Qdrant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Cohere": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Guardar documento en Qdrant",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Markdown": {
+      "ai_document": [
+        [
+          {
+            "node": "Guardar documento en Qdrant",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Leer Markdown",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar documento en Qdrant": {
+      "main": [
+        [
+          {
+            "node": "indexar carga_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eliminar informacion irrelevante": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "indexar carga_id": {
+      "main": [
+        [
+          {
+            "node": "Eliminar informacion irrelevante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "pinData": {}
+}

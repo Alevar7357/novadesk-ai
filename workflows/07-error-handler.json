@@ -1,0 +1,59 @@
+{
+  "name": "NovaDesk - 7. Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        0
+      ],
+      "id": "d556de67-8a40-43de-b1eb-881e30a61d2b",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REEMPLAZAR_SLACK_CANAL_ERROR_HANDLER",
+          "mode": "list",
+          "cachedResultName": "error-handler"
+        },
+        "text": "={{ [\n  'ERROR TÉCNICO - NOVADESK AI',\n  '',\n  'Workflow: ' + ($json.workflow?.name ?? 'Desconocido'),\n  'Execution ID: ' + ($json.execution?.id ?? 'No disponible'),\n  'Nodo: ' + ($json.execution?.lastNodeExecuted ?? $json.trigger?.error?.node?.name ?? 'No disponible'),\n  'Fecha: ' + $now.toISO(),\n  'Ejecución: ' + ($json.execution?.url ?? 'No disponible'),\n  '',\n  'Se requiere revisión técnica.',\n  'Verificar el estado de las operaciones antes de reintentar.'\n].join('\\n') }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        96,
+        0
+      ],
+      "id": "76a2ac35-31ef-4e52-b204-194a1561c94d",
+      "name": "Notificar error técnico - Slack"
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Notificar error técnico - Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "pinData": {}
+}

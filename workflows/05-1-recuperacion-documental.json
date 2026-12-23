@@ -1,0 +1,143 @@
+{
+  "name": "NovaDesk - 5.1 Subworkflow Recuperacion documental",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "load",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "IA Automation Avanzado - novaerp-manual",
+          "mode": "list",
+          "cachedResultName": "IA Automation Avanzado - novaerp-manual"
+        },
+        "prompt": "={{ $json.consulta }}",
+        "topK": 15,
+        "useReranker": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        864,
+        -16
+      ],
+      "id": "536ec903-24f8-423e-ba01-11cd8027f0f6",
+      "name": "Qdrant Vector Store",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "modelName": "embed-multilingual-v3.0"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsCohere",
+      "typeVersion": 1,
+      "position": [
+        816,
+        160
+      ],
+      "id": "6ac2370c-908b-4377-ba27-c4a837e64ad2",
+      "name": "Embeddings Cohere"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst MINIMO = 0.10;\n\nconst resultados = $input.all().filter(\n  r => r.json.document\n);\n\nconst quedan = resultados.filter(\n  r => r.json.score >= MINIMO\n);\n\nreturn [{\n  json: {\n    minimum_score: MINIMO,\n    recuperados: resultados.length,\n    aceptados: quedan.length,\n    descartados: resultados.length - quedan.length,\n    fragmentos: quedan.map(r => ({\n      fuente: r.json.document.metadata.fuente,\n      pagina: r.json.document.metadata.pagina,\n      score: r.json.score,\n      texto: r.json.document.pageContent.trim()\n    })),\n    aviso: quedan.length === 0\n      ? \"SIN RESULTADOS: evidencia documental insuficiente.\"\n      : \"RESULTADOS DISPONIBLES\"\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1232,
+        -16
+      ],
+      "id": "f1cf128a-f38d-4e42-b27d-60fdc82405bf",
+      "name": "Filtrar por score minimo"
+    },
+    {
+      "parameters": {
+        "topN": 6
+      },
+      "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
+      "typeVersion": 1,
+      "position": [
+        992,
+        160
+      ],
+      "id": "b640b2ac-c9bb-41bb-bd60-6ae378fa69c9",
+      "name": "Reranker Cohere"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "consulta"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        -16
+      ],
+      "id": "1e8ad19b-0b16-4ff3-a3e0-efeb91d56fb7",
+      "name": "Recuperacion documental"
+    }
+  ],
+  "connections": {
+    "Embeddings Cohere": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant Vector Store": {
+      "main": [
+        [
+          {
+            "node": "Filtrar por score minimo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reranker Cohere": {
+      "ai_reranker": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_reranker",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recuperacion documental": {
+      "main": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "pinData": {}
+}
